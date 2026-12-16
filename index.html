@@ -331,47 +331,57 @@ $('diff').addEventListener('pointerdown',e=>{e.preventDefault();confirmAnswer(fa
 $('stop').onclick=stopRun;
 
 /* ---------- scoring ---------- */
-// overall = (40% speed + 30% word length + 30% few repeats) x accuracy. Edit the targets/weights here.
-const SPEED_TARGET=30,LEN_TARGET=8,W_SPEED=.4,W_LEN=.3,W_REP=.3;
+// score = average of (letters x wpm x repeat factor) over the words you decoded correctly, x accuracy^ACC_POWER.
+// No upper limit: faster, longer, fewer repeats and fewer mistakes all push it up. Accuracy counts squared.
+const ACC_POWER=2;
 const repMult=n=>Math.max(.1,1-.2*(n-1));                 // 1 send 1.0, 2: .8, 3: .6, 4: .4, 5: .2, more: .1
 const effWpm=(wpm,n)=>Math.max(MIN_WPM,wpm-SLOW_BY*Math.max(0,Math.floor((n-2)/SLOW_EVERY)));
 const mean=x=>x.reduce((p,q)=>p+q,0)/x.length;
 function scoreSession(rows,wpm){
   const a=rows.filter(r=>r.ok!==undefined);
   if(!a.length)return null;
-  a.forEach(r=>{r.len=r.word.length;r.eff=effWpm(wpm,r.sends);r.mult=repMult(r.sends);r.pts=r.ok?r.len*r.eff/10*r.mult:0});
-  const same=a.filter(r=>r.ok).length,acc=100*same/a.length;
-  const speed=Math.min(100,100*mean(a.map(r=>r.eff))/SPEED_TARGET),length=Math.min(100,100*mean(a.map(r=>r.len))/LEN_TARGET),rep=100*mean(a.map(r=>r.mult));
-  return{a,n:a.length,same,acc,speed,length,rep,overall:(W_SPEED*speed+W_LEN*length+W_REP*rep)*acc/100,
-    points:a.reduce((p,r)=>p+r.pts,0),avgSends:mean(a.map(r=>r.sends)),avgT:mean(a.map(r=>r.t)),avgLen:mean(a.map(r=>r.len)),avgEff:mean(a.map(r=>r.eff))};
+  a.forEach(r=>{r.len=r.word.length;r.eff=effWpm(wpm,r.sends);r.mult=repMult(r.sends);r.pts=r.ok?r.len*r.eff*r.mult:0});
+  const good=a.filter(r=>r.ok),acc=good.length/a.length,skill=good.length?mean(good.map(r=>r.pts)):0;
+  return{a,n:a.length,same:good.length,acc:acc*100,skill,score:skill*Math.pow(acc,ACC_POWER),
+    avgSends:mean(a.map(r=>r.sends)),avgT:mean(a.map(r=>r.t)),avgLen:mean(a.map(r=>r.len)),avgEff:mean(a.map(r=>r.eff)),avgMult:mean(a.map(r=>r.mult))};
 }
 
 /* ---------- history (kept in this browser, per name) ---------- */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const loadHist=()=>{try{return JSON.parse(localStorage.getItem('cw_hist')||'[]')}catch(e){return[]}};
 const saveHist=h=>{try{localStorage.setItem('cw_hist',JSON.stringify(h.slice(-300)))}catch(e){}};
-const mine=n=>loadHist().filter(s=>s.player.toLowerCase()===n.toLowerCase());
+const scored=s=>s.score!==undefined;                     // sessions saved with the older 0-100 scoring are skipped
+const mine=n=>loadHist().filter(s=>scored(s)&&s.player.toLowerCase()===n.toLowerCase());
 const curName=()=>$('player').value.trim()||'Player';
+function spark(v){
+  if(v.length<2)return'';
+  const w=320,h=70,p=8,mn=Math.min(...v),mx=Math.max(...v),rg=(mx-mn)||1;
+  const pt=v.map((y,i)=>[p+i*(w-2*p)/(v.length-1),h-p-(y-mn)/rg*(h-2*p)]);
+  return'<svg width="'+w+'" height="'+h+'" style="display:block;margin:6px 0"><polyline fill="none" stroke="#78dc78" stroke-width="2" points="'+pt.map(q=>q.join(',')).join(' ')+'"/>'+
+    pt.map(q=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="#78dc78"/>').join('')+
+    '<text x="'+(w-p)+'" y="12" text-anchor="end" fill="#888" font-size="11">'+mx.toFixed(0)+'</text><text x="'+(w-p)+'" y="'+(h-1)+'" text-anchor="end" fill="#888" font-size="11">'+mn.toFixed(0)+'</text></svg>';
+}
 function histTable(name,limit){
   const l=mine(name).slice(-limit).reverse();
   if(!l.length)return'<p class="dim">No saved sessions for '+esc(name)+' yet.</p>';
   return'<table><tr><th>date</th><th>lang</th><th>wpm</th><th>words</th><th>letters</th><th>accuracy</th><th>avg sends</th><th>score</th></tr>'+
-    l.map(s=>'<tr><td>'+s.date.slice(0,16).replace('T',' ')+'</td><td>'+s.lang+'</td><td>'+s.wpm+'</td><td>'+s.n+'</td><td>'+s.avgLen.toFixed(1)+'</td><td>'+s.acc.toFixed(0)+'%</td><td>'+s.avgSends.toFixed(1)+'</td><td>'+s.overall.toFixed(0)+'</td></tr>').join('')+'</table>';
+    l.map(s=>'<tr><td>'+s.date.slice(0,16).replace('T',' ')+'</td><td>'+s.lang+'</td><td>'+s.wpm+'</td><td>'+s.n+'</td><td>'+s.avgLen.toFixed(1)+'</td><td>'+s.acc.toFixed(0)+'%</td><td>'+s.avgSends.toFixed(1)+'</td><td>'+s.score.toFixed(0)+'</td></tr>').join('')+'</table>';
 }
 const exportBtns='<button onclick="dlSessions()">Download all sessions (CSV)</button> <button onclick="dlWords()">Download all words (CSV)</button>';
 function renderHist(){
   const n=curName(),l=mine(n);
-  $('hist').innerHTML='<hr><div class="dim">Saved sessions for '+esc(n)+(l.length?' - best score '+Math.max(...l.map(s=>s.overall)).toFixed(0):'')+'</div>'+histTable(n,10)+(loadHist().length?exportBtns:'');
+  $('hist').innerHTML='<hr><div class="dim">Saved sessions for '+esc(n)+(l.length?' - best score '+Math.max(...l.map(s=>s.score)).toFixed(0):'')+'</div>'+
+    spark(l.slice(-20).map(s=>s.score))+histTable(n,10)+(loadHist().some(scored)?exportBtns:'');
 }
 try{$('player').value=localStorage.getItem('cw_player')||''}catch(e){}
 showListInfo();autoLoad($('lang').value);
 $('player').oninput=renderHist;renderHist();
 const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
 function download(name,lines){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download=name;a.click()}
-function dlSessions(){download('cw_words_sessions.csv',['player,datetime,lang,wpm,words,avg_letters,accuracy_pct,avg_sends,avg_eff_wpm,avg_key_s,speed_score,length_score,repeat_score,overall,points,secs',
-  ...loadHist().map(s=>[q(s.player),s.date,s.lang,s.wpm,s.n,s.avgLen.toFixed(2),s.acc.toFixed(1),s.avgSends.toFixed(2),s.avgEff.toFixed(1),s.avgT.toFixed(2),s.speed.toFixed(1),s.length.toFixed(1),s.rep.toFixed(1),s.overall.toFixed(1),s.points.toFixed(1),s.secs].join(','))])}
+function dlSessions(){download('cw_words_sessions.csv',['player,datetime,lang,wpm,words,avg_letters,accuracy_pct,avg_sends,avg_eff_wpm,avg_key_s,skill,score,secs',
+  ...loadHist().filter(scored).map(s=>[q(s.player),s.date,s.lang,s.wpm,s.n,s.avgLen.toFixed(2),s.acc.toFixed(1),s.avgSends.toFixed(2),s.avgEff.toFixed(1),s.avgT.toFixed(2),s.skill.toFixed(1),s.score.toFixed(1),s.secs].join(','))])}
 function dlWords(){download('cw_words_log.csv',['player,datetime,lang,wpm,word,letters,sends,key_at_s,decoded_ok,eff_wpm,points',
-  ...loadHist().flatMap(s=>s.rows.map(r=>[q(s.player),s.date,s.lang,s.wpm,q(r.word),r.word.length,r.sends,r.t.toFixed(3),r.ok?'yes':'no',r.eff,r.pts.toFixed(2)].join(',')))])}
+  ...loadHist().filter(scored).flatMap(s=>s.rows.map(r=>[q(s.player),s.date,s.lang,s.wpm,q(r.word),r.word.length,r.sends,r.t.toFixed(3),r.ok?'yes':'no',r.eff,r.pts.toFixed(1)].join(',')))])}
 
 /* ---------- results ---------- */
 function finish(){
@@ -381,25 +391,35 @@ function finish(){
   if(!rows.length)h+='<p>No words completed.</p>';
   else{
     if(sc){
-      const prev=mine(cfg.player),best=prev.length?Math.max(...prev.map(s=>s.overall)):null;
+      const prev=mine(cfg.player),best=prev.length?Math.max(...prev.map(s=>s.score)):null,last=prev.length?prev[prev.length-1].score:null;
+      const rec=prev.slice(-5).map(s=>s.score);
       const all=loadHist();
-      all.push({player:cfg.player,date:new Date().toISOString(),lang:cfg.lang,wpm:cfg.wpm,secs:Math.round(total),n:sc.n,acc:sc.acc,avgSends:sc.avgSends,avgT:sc.avgT,avgLen:sc.avgLen,avgEff:sc.avgEff,
-        speed:sc.speed,length:sc.length,rep:sc.rep,overall:sc.overall,points:sc.points,rows:sc.a.map(r=>({word:r.word,sends:r.sends,t:r.t,ok:r.ok,eff:r.eff,pts:r.pts}))});
+      all.push({ver:2,player:cfg.player,date:new Date().toISOString(),lang:cfg.lang,wpm:cfg.wpm,secs:Math.round(total),n:sc.n,acc:sc.acc,avgSends:sc.avgSends,avgT:sc.avgT,avgLen:sc.avgLen,avgEff:sc.avgEff,
+        skill:sc.skill,score:sc.score,rows:sc.a.map(r=>({word:r.word,sends:r.sends,t:r.t,ok:r.ok,eff:r.eff,pts:r.pts}))});
       saveHist(all);
-      h+='<div class="big">Overall score <b>'+sc.overall.toFixed(0)+'</b> / 100 &nbsp; <span class="dim">'+sc.points.toFixed(1)+' points</span></div>';
-      h+=best===null?'<p class="dim">First saved session.</p>':sc.overall>best?'<p class="good">New personal best! (previous best '+best.toFixed(0)+')</p>':'<p class="dim">Personal best: '+best.toFixed(0)+'</p>';
-      h+='<table><tr><th>factor</th><th>result</th><th>score</th><th>weight</th></tr>'+
-        '<tr><td>Speed</td><td>avg '+sc.avgEff.toFixed(1)+' wpm (100 = '+SPEED_TARGET+' wpm)</td><td>'+sc.speed.toFixed(0)+'</td><td>'+W_SPEED*100+'%</td></tr>'+
-        '<tr><td>Word length</td><td>avg '+sc.avgLen.toFixed(1)+' letters (100 = '+LEN_TARGET+')</td><td>'+sc.length.toFixed(0)+'</td><td>'+W_LEN*100+'%</td></tr>'+
-        '<tr><td>Repeats</td><td>avg '+sc.avgSends.toFixed(1)+' sends per word</td><td>'+sc.rep.toFixed(0)+'</td><td>'+W_REP*100+'%</td></tr>'+
-        '<tr><td>Accuracy</td><td>'+sc.same+' of '+sc.n+' decoded same</td><td>'+sc.acc.toFixed(0)+'%</td><td>multiplies</td></tr></table>';
+      h+='<div class="big">Score <b>'+sc.score.toFixed(0)+'</b></div>';
+      if(last===null)h+='<p class="dim">First saved session - this is your starting point.</p>';
+      else{
+        const d=sc.score-last;
+        h+='<p class="'+(d>=0?'good':'err')+'">'+(d>=0?'&#9650; +':'&#9660; ')+d.toFixed(0)+' vs last session ('+last.toFixed(0)+')</p>'+
+          '<p class="'+(sc.score>best?'good':'dim')+'">'+(sc.score>best?'New personal best! Previous best '+best.toFixed(0):'Personal best: '+best.toFixed(0))+
+          ' &middot; average of your last '+rec.length+' sessions: '+mean(rec).toFixed(0)+'</p>';
+      }
+      h+=spark([...prev.slice(-19).map(s=>s.score),sc.score]);
+      h+='<table><tr><th>factor</th><th>this session</th></tr>'+
+        '<tr><td>Speed</td><td>avg '+sc.avgEff.toFixed(1)+' wpm (the speed each word was copied at)</td></tr>'+
+        '<tr><td>Word length</td><td>avg '+sc.avgLen.toFixed(1)+' letters</td></tr>'+
+        '<tr><td>Repeats</td><td>avg '+sc.avgSends.toFixed(1)+' sends per word (factor '+sc.avgMult.toFixed(2)+')</td></tr>'+
+        '<tr><td>Accuracy</td><td>'+sc.same+' of '+sc.n+' decoded same = '+sc.acc.toFixed(0)+'% (counts squared: x'+Math.pow(sc.acc/100,ACC_POWER).toFixed(2)+')</td></tr>'+
+        '<tr><td>Skill per correct word</td><td>'+sc.skill.toFixed(1)+' = average of letters x wpm x repeat factor</td></tr>'+
+        '<tr><td>Score</td><td>'+sc.skill.toFixed(1)+' x '+Math.pow(sc.acc/100,ACC_POWER).toFixed(2)+' = '+sc.score.toFixed(1)+'</td></tr></table>';
       const dist=[1,2,3,4,5].map(k=>(k<5?k:'5+')+' send'+(k>1?'s':'')+': '+sc.a.filter(r=>k<5?r.sends===k:r.sends>=5).length).join(' &middot; ');
       const byLen={};sc.a.forEach(r=>{(byLen[r.len]=byLen[r.len]||[]).push(r)});
       h+='<p>'+dist+'</p><table><tr><th>letters</th><th>words</th><th>same</th><th>avg sends</th><th>ms/letter</th></tr>'+
         Object.keys(byLen).sort((x,y)=>x-y).map(k=>{const g=byLen[k];return'<tr><td>'+k+'</td><td>'+g.length+'</td><td>'+Math.round(100*g.filter(r=>r.ok).length/g.length)+'%</td><td>'+mean(g.map(r=>r.sends)).toFixed(1)+'</td><td>'+Math.round(mean(g.map(r=>r.t*1000/r.len)))+'</td></tr>'}).join('')+'</table>';
     }else h+='<p>No confirmed words, so no score.</p>';
     h+='<table><tr><th>word</th><th>sends</th><th>key at (s)</th><th>ms/letter</th><th>decoded</th><th>points</th></tr>'+
-      rows.map(r=>'<tr><td>'+esc(r.word)+'</td><td>'+r.sends+'</td><td>'+r.t.toFixed(2)+'</td><td>'+Math.round(r.t*1000/r.word.length)+'</td><td>'+(r.ok===true?'same':r.ok===false?'different':'-')+'</td><td>'+(r.pts!==undefined?r.pts.toFixed(1):'-')+'</td></tr>').join('')+'</table>'+
+      rows.map(r=>'<tr><td>'+esc(r.word)+'</td><td>'+r.sends+'</td><td>'+r.t.toFixed(2)+'</td><td>'+Math.round(r.t*1000/r.word.length)+'</td><td>'+(r.ok===true?'same':r.ok===false?'different':'-')+'</td><td>'+(r.pts!==undefined?r.pts.toFixed(0):'-')+'</td></tr>').join('')+'</table>'+
       '<p>Session time: '+Math.round(total)+' s</p><div class="dim">Last sessions</div>'+histTable(cfg.player,5)+'<p>'+exportBtns+'</p>';
   }
   h+='<button id="again">New session</button>';
