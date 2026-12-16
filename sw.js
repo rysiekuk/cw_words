@@ -1,5 +1,5 @@
 // Bump CACHE whenever you upload a new index.html, otherwise phones keep showing the old copy.
-const CACHE='cw-words-v5';
+const CACHE='cw-words-v6';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{

@@ -28,7 +28,7 @@
 </style>
 </head>
 <body>
-<h1>CW Words trainer <span class="dim" id="ver">v1.5 &middot; by M0RPA</span></h1>
+<h1>CW words trainer <span class="dim" id="ver">v1.6 &middot; by M0RPA</span></h1>
 
 <div id="setup">
   <div class="row">
@@ -41,6 +41,7 @@
   </div>
   <div id="err" class="err"></div>
   <button class="go" id="start">Start</button>
+  <button id="dlwords" style="margin-left:10px">Download the word list for these settings</button>
   <div id="hist"></div>
   <hr>
   <label>Word list for the selected language</label>
@@ -267,20 +268,39 @@ function hasVoice(){
 
 /* ---------- run ---------- */
 const parseLen=s=>{const m=s.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);return m?[+m[1],+(m[2]||m[1])]:null};
+// Words that fit the settings (language, letters, N most common). Words that would sound the same in Morse
+// (e.g. zażółć / zazolc) count once, so a session never repeats a word.
+function matching(){
+  const lang=$('lang').value,top=+$('top').value,len=parseLen($('len').value);
+  if(!len||len[0]<1||len[0]>len[1]||len[1]>20)return{error:'Letters per word: e.g. 5 or 4-7.'};
+  const seen=new Set();let cand=[];
+  for(const wc of getList(lang).words){
+    const w=wc[0];if(w.length<len[0]||w.length>len[1])continue;
+    const f=fold(w);if(seen.has(f))continue;seen.add(f);cand.push(wc);
+  }
+  if(top>0)cand=cand.slice(0,top);
+  return{lang,len,top,cand};
+}
+$('dlwords').onclick=()=>{
+  const m=matching();
+  if(m.error)return $('err').textContent=m.error;
+  if(!m.cand.length)return $('err').textContent='No '+LANG[m.lang].name+' words with that length in the list.';
+  $('err').textContent='';
+  download('cw_words_'+m.lang+'_'+(m.len[0]===m.len[1]?m.len[0]:m.len[0]+'-'+m.len[1])+'letters'+(m.top?'_top'+m.top:'')+'.txt',m.cand.map(x=>x[0]));
+};
 $('start').onclick=()=>{
   const lang=$('lang').value,wpm=+$('wpm').value,count=+$('count').value,top=+$('top').value,len=parseLen($('len').value);
   const err=m=>{$('err').textContent=m};
   if(!(wpm>=5&&wpm<=60))return err('Speed must be 5-60 WPM.');
   if(!(count>=1))return err('Number of words must be at least 1.');
-  if(!len||len[0]<1||len[0]>len[1]||len[1]>20)return err('Letters per word: e.g. 5 or 4-7.');
-  let cand=getList(lang).words.filter(([w])=>w.length>=len[0]&&w.length<=len[1]);
-  if(top>0)cand=cand.slice(0,top);
-  if(!cand.length)return err('No '+LANG[lang].name+' words with that length in the list.');
-  const pool=cand.map(x=>x[0]);
+  const m=matching();if(m.error)return err(m.error);
+  if(!m.cand.length)return err('No '+LANG[lang].name+' words with that length in the list.');
+  err('');
+  const pool=m.cand.map(x=>x[0]);                              // every word appears once, so none repeats in a session
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-  picks=pool.slice(0,count);err(picks.length<count?'':'');
+  picks=pool.slice(0,count);
   const player=$('player').value.trim()||'Player';try{localStorage.setItem('cw_player',player)}catch(e){}
-  cfg={lang,wpm,len,player};rows=[];idx=0;sessionStart=performance.now();
+  cfg={lang,wpm,len,player,note:picks.length<count?'only '+picks.length+' different words match your settings':''};rows=[];idx=0;sessionStart=performance.now();
   runId++;actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume();
   $('setup').hidden=true;$('result').hidden=true;$('run').hidden=false;
   nextWord();
@@ -288,7 +308,7 @@ $('start').onclick=()=>{
 function nextWord(){
   if(idx>=picks.length)return finish();
   cur={word:picks[idx],sends:0,t0:0,timer:null,node:null};phase='send';
-  cur.base='Word '+(idx+1)+'/'+picks.length+' - listening... (any key = got it)'+(hasVoice()?'':'   [no '+LANG[cfg.lang].name+' voice found, using default]');
+  cur.base='Word '+(idx+1)+'/'+picks.length+' - listening... (any key = got it)'+(hasVoice()?'':'   [no '+LANG[cfg.lang].name+' voice found, using default]')+(cfg.note?'   ['+cfg.note+']':'');
   $('info').textContent=cur.base;
   $('word').textContent='?';
   $('confirm').hidden=true;$('gotit').hidden=false;
