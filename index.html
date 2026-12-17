@@ -28,13 +28,13 @@
 </style>
 </head>
 <body>
-<h1>CW words trainer <span class="dim" id="ver">v1.7 &middot; by M0RPA</span></h1>
+<h1>CW words trainer <span class="dim" id="ver">v1.8 &middot; by M0RPA</span></h1>
 
 <div id="setup">
   <div class="row">
     <div><label>Your name</label><input id="player" style="width:140px" placeholder="name"></div>
     <div><label>Language</label><select id="lang"><option value="pl">Polish</option><option value="en">English</option></select></div>
-    <div><label>Mode</label><select id="mode"><option value="normal">Normal (repeats until key)</option><option value="hard">Hard (once, 8 dits to answer)</option></select></div>
+    <div><label>Mode</label><select id="mode"><option value="normal">Normal (repeats until key)</option><option value="hard1">Hard 1x wordspace (7 dits)</option><option value="hard2">Hard 2x wordspace (14 dits)</option><option value="hard3">Hard 3x wordspace (21 dits)</option></select></div>
     <div><label>Speed (WPM)</label><input id="wpm" type="number" value="20" min="5" max="60" style="width:80px"></div>
     <div><label>Number of words</label><input id="count" type="number" value="10" min="1" style="width:90px"></div>
     <div><label>Letters per word (5 or 4-7)</label><input id="len" value="5" style="width:90px"></div>
@@ -69,7 +69,7 @@
 <script>
 const MORSE={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..'};
 // Polish extra letters are never sent as such: they go out as the English equivalent
-const HARD_DITS=8,REPEAT_GAP_UNITS=7;
+const REPEAT_GAP_UNITS=7,HARD_LEVELS={hard1:7,hard2:14,hard3:21},HARD_NAMES={hard1:'1x wordspace',hard2:'2x wordspace',hard3:'3x wordspace'};
 const FOLD={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'};
 const okCh=c=>MORSE[c]||FOLD[c];
 const fold=w=>[...w].map(c=>FOLD[c]||c).join('');
@@ -254,8 +254,8 @@ function sendLoop(){
   cur.node=schedule(cur.word,w,t0);
   const endAudio=cur.node.end-actx.currentTime;
   cur.sent.push({endPerf:performance.now()+endAudio*1000,w});      // when each send finished, in key-event time
-  const gap=cfg.mode==='hard'?HARD_DITS:REPEAT_GAP_UNITS;
-  cur.timer=setTimeout(cfg.mode==='hard'?timeoutWord:sendLoop,(endAudio+gap*1.2/w+0.05)*1000);
+  const hardDits=HARD_LEVELS[cfg.mode],gap=hardDits||REPEAT_GAP_UNITS;
+  cur.timer=setTimeout(hardDits?timeoutWord:sendLoop,(endAudio+gap*1.2/w+0.05)*1000);
 }
 function speak(word,done){
   let fin=false;const f=()=>{if(!fin){fin=true;done()}};
@@ -313,7 +313,7 @@ $('start').onclick=()=>{
 function nextWord(){
   if(idx>=picks.length)return finish();
   cur={word:picks[idx],sends:0,t0:0,timer:null,node:null,sent:[]};phase='send';
-  cur.base='Word '+(idx+1)+'/'+picks.length+(cfg.mode==='hard'?' - HARD: answer within '+HARD_DITS+' dits':' - listening... (any key = got it)')+(hasVoice()?'':'   [no '+LANG[cfg.lang].name+' voice found, using default]')+(cfg.note?'   ['+cfg.note+']':'');
+  cur.base='Word '+(idx+1)+'/'+picks.length+(HARD_LEVELS[cfg.mode]?' - HARD ('+HARD_NAMES[cfg.mode]+'): answer within '+HARD_LEVELS[cfg.mode]+' dits':' - listening... (any key = got it)')+(hasVoice()?'':'   [no '+LANG[cfg.lang].name+' voice found, using default]')+(cfg.note?'   ['+cfg.note+']':'');
   $('info').textContent=cur.base;
   $('word').textContent='?';
   $('confirm').hidden=true;$('gotit').hidden=false;
@@ -332,7 +332,7 @@ function gotIt(ts){
   $('gotit').hidden=true;$('confirm').hidden=false;
   speak(cur.word,()=>{});
 }
-// hard mode: no key within HARD_DITS after the word ended = not decoded
+// hard modes: no key within the level's dits after the word ended = not decoded
 function timeoutWord(){
   if(phase!=='send'||!cur)return;
   stopSound();phase='speak';
@@ -424,7 +424,7 @@ const dtxt=d=>d==null?'-':(d>=0?'+':'')+d.toFixed(1);
 function finish(){
   phase='idle';$('run').hidden=true;$('result').hidden=false;
   const total=(performance.now()-sessionStart)/1000,sc=scoreSession(rows,cfg.wpm);
-  let h='<h1>Results - '+esc(cfg.player)+' - '+LANG[cfg.lang].name+' at '+cfg.wpm+' wpm - '+(cfg.mode==='hard'?'hard':'normal')+' mode</h1>';
+  let h='<h1>Results - '+esc(cfg.player)+' - '+LANG[cfg.lang].name+' at '+cfg.wpm+' wpm - '+(HARD_NAMES[cfg.mode]?'hard '+HARD_NAMES[cfg.mode]:'normal')+' mode</h1>';
   if(!rows.length)h+='<p>No words completed.</p>';
   else{
     if(sc){
@@ -451,7 +451,7 @@ function finish(){
         '<tr><td>Accuracy</td><td>'+sc.same+' of '+sc.n+' decoded same = '+sc.acc.toFixed(0)+'% (counts squared: x'+Math.pow(sc.acc/100,ACC_POWER).toFixed(2)+')</td></tr>'+
         '<tr><td>Skill per correct word</td><td>'+sc.skill.toFixed(1)+' = average of letters x wpm x repeat factor</td></tr>'+
         '<tr><td>Score</td><td>'+sc.skill.toFixed(1)+' x '+Math.pow(sc.acc/100,ACC_POWER).toFixed(2)+' = '+sc.score.toFixed(1)+'</td></tr></table>';
-      if(cfg.mode==='hard')h+='<p>Not decoded (no key within '+HARD_DITS+' dits): '+sc.timeouts+'</p>';
+      if(HARD_LEVELS[cfg.mode])h+='<p>Not decoded (no key within '+HARD_LEVELS[cfg.mode]+' dits): '+sc.timeouts+'</p>';
       const dist=[1,2,3,4,5].map(k=>(k<5?k:'5+')+' send'+(k>1?'s':'')+': '+sc.a.filter(r=>k<5?r.sends===k:r.sends>=5).length).join(' &middot; ');
       const byLen={};sc.a.forEach(r=>{(byLen[r.len]=byLen[r.len]||[]).push(r)});
       h+='<p>'+dist+'</p><table><tr><th>letters</th><th>words</th><th>same</th><th>avg sends</th><th>avg dits after</th></tr>'+
