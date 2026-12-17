@@ -28,12 +28,13 @@
 </style>
 </head>
 <body>
-<h1>CW words trainer <span class="dim" id="ver">v1.6 &middot; by M0RPA</span></h1>
+<h1>CW words trainer <span class="dim" id="ver">v1.7 &middot; by M0RPA</span></h1>
 
 <div id="setup">
   <div class="row">
     <div><label>Your name</label><input id="player" style="width:140px" placeholder="name"></div>
     <div><label>Language</label><select id="lang"><option value="pl">Polish</option><option value="en">English</option></select></div>
+    <div><label>Mode</label><select id="mode"><option value="normal">Normal (repeats until key)</option><option value="hard">Hard (once, 8 dits to answer)</option></select></div>
     <div><label>Speed (WPM)</label><input id="wpm" type="number" value="20" min="5" max="60" style="width:80px"></div>
     <div><label>Number of words</label><input id="count" type="number" value="10" min="1" style="width:90px"></div>
     <div><label>Letters per word (5 or 4-7)</label><input id="len" value="5" style="width:90px"></div>
@@ -68,6 +69,7 @@
 <script>
 const MORSE={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..'};
 // Polish extra letters are never sent as such: they go out as the English equivalent
+const HARD_DITS=8,REPEAT_GAP_UNITS=7;
 const FOLD={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'};
 const okCh=c=>MORSE[c]||FOLD[c];
 const fold=w=>[...w].map(c=>FOLD[c]||c).join('');
@@ -250,7 +252,10 @@ function sendLoop(){
   const t0=actx.currentTime+0.05;
   if(cur.sends===1)cur.t0=performance.now()+50;
   cur.node=schedule(cur.word,w,t0);
-  cur.timer=setTimeout(sendLoop,(cur.node.end-t0+7*1.2/w+0.05)*1000);
+  const endAudio=cur.node.end-actx.currentTime;
+  cur.sent.push({endPerf:performance.now()+endAudio*1000,w});      // when each send finished, in key-event time
+  const gap=cfg.mode==='hard'?HARD_DITS:REPEAT_GAP_UNITS;
+  cur.timer=setTimeout(cfg.mode==='hard'?timeoutWord:sendLoop,(endAudio+gap*1.2/w+0.05)*1000);
 }
 function speak(word,done){
   let fin=false;const f=()=>{if(!fin){fin=true;done()}};
@@ -300,15 +305,15 @@ $('start').onclick=()=>{
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   picks=pool.slice(0,count);
   const player=$('player').value.trim()||'Player';try{localStorage.setItem('cw_player',player)}catch(e){}
-  cfg={lang,wpm,len,player,note:picks.length<count?'only '+picks.length+' different words match your settings':''};rows=[];idx=0;sessionStart=performance.now();
+  cfg={lang,wpm,len,mode:$('mode').value,player,note:picks.length<count?'only '+picks.length+' different words match your settings':''};rows=[];idx=0;sessionStart=performance.now();
   runId++;actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume();
   $('setup').hidden=true;$('result').hidden=true;$('run').hidden=false;
   nextWord();
 };
 function nextWord(){
   if(idx>=picks.length)return finish();
-  cur={word:picks[idx],sends:0,t0:0,timer:null,node:null};phase='send';
-  cur.base='Word '+(idx+1)+'/'+picks.length+' - listening... (any key = got it)'+(hasVoice()?'':'   [no '+LANG[cfg.lang].name+' voice found, using default]')+(cfg.note?'   ['+cfg.note+']':'');
+  cur={word:picks[idx],sends:0,t0:0,timer:null,node:null,sent:[]};phase='send';
+  cur.base='Word '+(idx+1)+'/'+picks.length+(cfg.mode==='hard'?' - HARD: answer within '+HARD_DITS+' dits':' - listening... (any key = got it)')+(hasVoice()?'':'   [no '+LANG[cfg.lang].name+' voice found, using default]')+(cfg.note?'   ['+cfg.note+']':'');
   $('info').textContent=cur.base;
   $('word').textContent='?';
   $('confirm').hidden=true;$('gotit').hidden=false;
@@ -317,14 +322,23 @@ function nextWord(){
 let runId=0;
 function gotIt(ts){
   if(phase!=='send'||!cur)return;
-  const t=(ts-cur.t0)/1000,id=runId;
-  // key pressed while a repeat is already sounding: the answer was meant for the previous send
-  const late=cur.sends>1&&actx.currentTime<cur.node.end;
+  const id=runId;
+  // last send that had finished before the key: that is the send the answer belongs to
+  let ref=0;cur.sent.forEach((x,i)=>{if(x.endPerf<=ts)ref=i});
+  const ref_=cur.sent[ref],d=(ts-ref_.endPerf)/(1200/ref_.w);
   stopSound();phase='confirm';cur.confAt=performance.now();
-  cur.row={word:cur.word,sends:cur.sends-(late?1:0),t};rows.push(cur.row);
+  cur.row={word:cur.word,sends:ref+1,d};rows.push(cur.row);
   $('info').textContent='Word '+(idx+1)+'/'+picks.length+' - is this what you decoded?';$('word').textContent=cur.word;
   $('gotit').hidden=true;$('confirm').hidden=false;
   speak(cur.word,()=>{});
+}
+// hard mode: no key within HARD_DITS after the word ended = not decoded
+function timeoutWord(){
+  if(phase!=='send'||!cur)return;
+  stopSound();phase='speak';
+  rows.push({word:cur.word,sends:1,d:null,ok:false,timeout:true});
+  $('info').textContent='Word '+(idx+1)+'/'+picks.length+' - not decoded (no key in time)';$('word').textContent=cur.word;
+  const id=runId;speak(cur.word,()=>setTimeout(()=>{if(id!==runId)return;idx++;nextWord()},600));
 }
 function confirmAnswer(ok){
   if(phase!=='confirm'||performance.now()-cur.confAt<350)return;   // ignore an accidental double tap
@@ -357,13 +371,14 @@ const ACC_POWER=2;
 const repMult=n=>Math.max(.1,1-.2*(n-1));                 // 1 send 1.0, 2: .8, 3: .6, 4: .4, 5: .2, more: .1
 const effWpm=(wpm,n)=>Math.max(MIN_WPM,wpm-SLOW_BY*Math.max(0,Math.floor((n-2)/SLOW_EVERY)));
 const mean=x=>x.reduce((p,q)=>p+q,0)/x.length;
+const dAvg=a=>{const v=a.filter(r=>r.d!=null).map(r=>r.d);return v.length?mean(v):0};
 function scoreSession(rows,wpm){
   const a=rows.filter(r=>r.ok!==undefined);
   if(!a.length)return null;
   a.forEach(r=>{r.len=r.word.length;r.eff=effWpm(wpm,r.sends);r.mult=repMult(r.sends);r.pts=r.ok?r.len*r.eff*r.mult:0});
   const good=a.filter(r=>r.ok),acc=good.length/a.length,skill=good.length?mean(good.map(r=>r.pts)):0;
   return{a,n:a.length,same:good.length,acc:acc*100,skill,score:skill*Math.pow(acc,ACC_POWER),
-    avgSends:mean(a.map(r=>r.sends)),avgT:mean(a.map(r=>r.t)),avgLen:mean(a.map(r=>r.len)),avgEff:mean(a.map(r=>r.eff)),avgMult:mean(a.map(r=>r.mult))};
+    avgSends:mean(a.map(r=>r.sends)),avgD:dAvg(a),timeouts:a.filter(r=>r.timeout).length,avgLen:mean(a.map(r=>r.len)),avgEff:mean(a.map(r=>r.eff)),avgMult:mean(a.map(r=>r.mult))};
 }
 
 /* ---------- history (kept in this browser, per name) ---------- */
@@ -371,7 +386,8 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const loadHist=()=>{try{return JSON.parse(localStorage.getItem('cw_hist')||'[]')}catch(e){return[]}};
 const saveHist=h=>{try{localStorage.setItem('cw_hist',JSON.stringify(h.slice(-300)))}catch(e){}};
 const scored=s=>s.score!==undefined;                     // sessions saved with the older 0-100 scoring are skipped
-const mine=n=>loadHist().filter(s=>scored(s)&&s.player.toLowerCase()===n.toLowerCase());
+const modeOf=s=>s.mode||'normal';
+const mine=(n,m=$('mode').value)=>loadHist().filter(s=>scored(s)&&modeOf(s)===m&&s.player.toLowerCase()===n.toLowerCase());
 const curName=()=>$('player').value.trim()||'Player';
 function spark(v){
   if(v.length<2)return'';
@@ -395,30 +411,31 @@ function renderHist(){
 }
 try{$('player').value=localStorage.getItem('cw_player')||''}catch(e){}
 showListInfo();autoLoad($('lang').value);
-$('player').oninput=renderHist;renderHist();
+$('player').oninput=renderHist;$('mode').onchange=renderHist;renderHist();
 const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
 function download(name,lines){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download=name;a.click()}
-function dlSessions(){download('cw_words_sessions.csv',['player,datetime,lang,wpm,words,avg_letters,accuracy_pct,avg_sends,avg_eff_wpm,avg_key_s,skill,score,secs',
-  ...loadHist().filter(scored).map(s=>[q(s.player),s.date,s.lang,s.wpm,s.n,s.avgLen.toFixed(2),s.acc.toFixed(1),s.avgSends.toFixed(2),s.avgEff.toFixed(1),s.avgT.toFixed(2),s.skill.toFixed(1),s.score.toFixed(1),s.secs].join(','))])}
-function dlWords(){download('cw_words_log.csv',['player,datetime,lang,wpm,word,letters,sends,key_at_s,decoded_ok,eff_wpm,points',
-  ...loadHist().filter(scored).flatMap(s=>s.rows.map(r=>[q(s.player),s.date,s.lang,s.wpm,q(r.word),r.word.length,r.sends,r.t.toFixed(3),r.ok?'yes':'no',r.eff,r.pts.toFixed(1)].join(',')))])}
+function dlSessions(){download('cw_words_sessions.csv',['player,datetime,lang,mode,wpm,words,avg_letters,accuracy_pct,avg_sends,avg_eff_wpm,avg_dits_after_end,timeouts,skill,score,secs',
+  ...loadHist().filter(scored).map(s=>[q(s.player),s.date,s.lang,modeOf(s),s.wpm,s.n,s.avgLen.toFixed(2),s.acc.toFixed(1),s.avgSends.toFixed(2),s.avgEff.toFixed(1),(s.avgD||0).toFixed(1),s.timeouts||0,s.skill.toFixed(1),s.score.toFixed(1),s.secs].join(','))])}
+function dlWords(){download('cw_words_log.csv',['player,datetime,lang,mode,wpm,word,letters,sends,dits_after_end,decoded_ok,eff_wpm,points',
+  ...loadHist().filter(scored).flatMap(s=>s.rows.map(r=>[q(s.player),s.date,s.lang,modeOf(s),s.wpm,q(r.word),r.word.length,r.sends,r.d==null?'':r.d.toFixed(1),r.timeout?'timeout':(r.ok?'yes':'no'),r.eff,r.pts.toFixed(1)].join(',')))])}
 
 /* ---------- results ---------- */
+const dtxt=d=>d==null?'-':(d>=0?'+':'')+d.toFixed(1);
 function finish(){
   phase='idle';$('run').hidden=true;$('result').hidden=false;
   const total=(performance.now()-sessionStart)/1000,sc=scoreSession(rows,cfg.wpm);
-  let h='<h1>Results - '+esc(cfg.player)+' - '+LANG[cfg.lang].name+' at '+cfg.wpm+' wpm</h1>';
+  let h='<h1>Results - '+esc(cfg.player)+' - '+LANG[cfg.lang].name+' at '+cfg.wpm+' wpm - '+(cfg.mode==='hard'?'hard':'normal')+' mode</h1>';
   if(!rows.length)h+='<p>No words completed.</p>';
   else{
     if(sc){
-      const prev=mine(cfg.player),best=prev.length?Math.max(...prev.map(s=>s.score)):null,last=prev.length?prev[prev.length-1].score:null;
+      const prev=mine(cfg.player,cfg.mode),best=prev.length?Math.max(...prev.map(s=>s.score)):null,last=prev.length?prev[prev.length-1].score:null;
       const rec=prev.slice(-5).map(s=>s.score);
       const all=loadHist();
-      all.push({ver:2,player:cfg.player,date:new Date().toISOString(),lang:cfg.lang,wpm:cfg.wpm,secs:Math.round(total),n:sc.n,acc:sc.acc,avgSends:sc.avgSends,avgT:sc.avgT,avgLen:sc.avgLen,avgEff:sc.avgEff,
-        skill:sc.skill,score:sc.score,rows:sc.a.map(r=>({word:r.word,sends:r.sends,t:r.t,ok:r.ok,eff:r.eff,pts:r.pts}))});
+      all.push({ver:3,mode:cfg.mode,player:cfg.player,date:new Date().toISOString(),lang:cfg.lang,wpm:cfg.wpm,secs:Math.round(total),n:sc.n,acc:sc.acc,avgSends:sc.avgSends,avgD:sc.avgD,timeouts:sc.timeouts,avgLen:sc.avgLen,avgEff:sc.avgEff,
+        skill:sc.skill,score:sc.score,rows:sc.a.map(r=>({word:r.word,sends:r.sends,d:r.d,timeout:!!r.timeout,ok:r.ok,eff:r.eff,pts:r.pts}))});
       saveHist(all);
       h+='<div class="big">Score <b>'+sc.score.toFixed(0)+'</b></div>';
-      if(last===null)h+='<p class="dim">First saved session - this is your starting point.</p>';
+      if(last===null)h+='<p class="dim">First saved session in this mode - this is your starting point.</p>';
       else{
         const d=sc.score-last;
         h+='<p class="'+(d>=0?'good':'err')+'">'+(d>=0?'&#9650; +':'&#9660; ')+d.toFixed(0)+' vs last session ('+last.toFixed(0)+')</p>'+
@@ -430,16 +447,18 @@ function finish(){
         '<tr><td>Speed</td><td>avg '+sc.avgEff.toFixed(1)+' wpm (the speed each word was copied at)</td></tr>'+
         '<tr><td>Word length</td><td>avg '+sc.avgLen.toFixed(1)+' letters</td></tr>'+
         '<tr><td>Repeats</td><td>avg '+sc.avgSends.toFixed(1)+' sends per word (factor '+sc.avgMult.toFixed(2)+')</td></tr>'+
+        '<tr><td>Time after last send</td><td>avg '+dtxt(sc.avgD)+' dits</td></tr>'+
         '<tr><td>Accuracy</td><td>'+sc.same+' of '+sc.n+' decoded same = '+sc.acc.toFixed(0)+'% (counts squared: x'+Math.pow(sc.acc/100,ACC_POWER).toFixed(2)+')</td></tr>'+
         '<tr><td>Skill per correct word</td><td>'+sc.skill.toFixed(1)+' = average of letters x wpm x repeat factor</td></tr>'+
         '<tr><td>Score</td><td>'+sc.skill.toFixed(1)+' x '+Math.pow(sc.acc/100,ACC_POWER).toFixed(2)+' = '+sc.score.toFixed(1)+'</td></tr></table>';
+      if(cfg.mode==='hard')h+='<p>Not decoded (no key within '+HARD_DITS+' dits): '+sc.timeouts+'</p>';
       const dist=[1,2,3,4,5].map(k=>(k<5?k:'5+')+' send'+(k>1?'s':'')+': '+sc.a.filter(r=>k<5?r.sends===k:r.sends>=5).length).join(' &middot; ');
       const byLen={};sc.a.forEach(r=>{(byLen[r.len]=byLen[r.len]||[]).push(r)});
-      h+='<p>'+dist+'</p><table><tr><th>letters</th><th>words</th><th>same</th><th>avg sends</th><th>ms/letter</th></tr>'+
-        Object.keys(byLen).sort((x,y)=>x-y).map(k=>{const g=byLen[k];return'<tr><td>'+k+'</td><td>'+g.length+'</td><td>'+Math.round(100*g.filter(r=>r.ok).length/g.length)+'%</td><td>'+mean(g.map(r=>r.sends)).toFixed(1)+'</td><td>'+Math.round(mean(g.map(r=>r.t*1000/r.len)))+'</td></tr>'}).join('')+'</table>';
+      h+='<p>'+dist+'</p><table><tr><th>letters</th><th>words</th><th>same</th><th>avg sends</th><th>avg dits after</th></tr>'+
+        Object.keys(byLen).sort((x,y)=>x-y).map(k=>{const g=byLen[k];return'<tr><td>'+k+'</td><td>'+g.length+'</td><td>'+Math.round(100*g.filter(r=>r.ok).length/g.length)+'%</td><td>'+mean(g.map(r=>r.sends)).toFixed(1)+'</td><td>'+dtxt(dAvg(g))+'</td></tr>'}).join('')+'</table>';
     }else h+='<p>No confirmed words, so no score.</p>';
-    h+='<table><tr><th>word</th><th>sends</th><th>key at (s)</th><th>ms/letter</th><th>decoded</th><th>points</th></tr>'+
-      rows.map(r=>'<tr><td>'+esc(r.word)+'</td><td>'+r.sends+'</td><td>'+r.t.toFixed(2)+'</td><td>'+Math.round(r.t*1000/r.word.length)+'</td><td>'+(r.ok===true?'same':r.ok===false?'different':'-')+'</td><td>'+(r.pts!==undefined?r.pts.toFixed(0):'-')+'</td></tr>').join('')+'</table>'+
+    h+='<table><tr><th>word</th><th>sends</th><th>dits after end</th><th>decoded</th><th>points</th></tr>'+
+      rows.map(r=>'<tr><td>'+esc(r.word)+'</td><td>'+r.sends+'</td><td>'+dtxt(r.d)+'</td><td>'+(r.timeout?'not decoded':r.ok===true?'same':r.ok===false?'different':'-')+'</td><td>'+(r.pts!==undefined?r.pts.toFixed(0):'-')+'</td></tr>').join('')+'</table>'+
       '<p>Session time: '+Math.round(total)+' s</p><div class="dim">Last sessions</div>'+histTable(cfg.player,5)+'<p>'+exportBtns+'</p>';
   }
   h+='<button id="again">New session</button>';
