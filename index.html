@@ -28,7 +28,7 @@
 </style>
 </head>
 <body>
-<h1>CW words trainer <span class="dim" id="ver">v1.8 &middot; by M0RPA</span></h1>
+<h1>CW words trainer <span class="dim" id="ver">v1.9 &middot; by M0RPA</span></h1>
 
 <div id="setup">
   <div class="row">
@@ -421,6 +421,7 @@ function dlWords(){download('cw_words_log.csv',['player,datetime,lang,mode,wpm,w
 
 /* ---------- results ---------- */
 const dtxt=d=>d==null?'-':(d>=0?'+':'')+d.toFixed(1);
+const dcol=d=>d==null?'#888':d<7?'#78dc78':d<=15?'#ffe678':'#ff6e6e';   // green <7, yellow 7-15, red >15
 function finish(){
   phase='idle';$('run').hidden=true;$('result').hidden=false;
   const total=(performance.now()-sessionStart)/1000,sc=scoreSession(rows,cfg.wpm);
@@ -458,7 +459,7 @@ function finish(){
         Object.keys(byLen).sort((x,y)=>x-y).map(k=>{const g=byLen[k];return'<tr><td>'+k+'</td><td>'+g.length+'</td><td>'+Math.round(100*g.filter(r=>r.ok).length/g.length)+'%</td><td>'+mean(g.map(r=>r.sends)).toFixed(1)+'</td><td>'+dtxt(dAvg(g))+'</td></tr>'}).join('')+'</table>';
     }else h+='<p>No confirmed words, so no score.</p>';
     h+='<table><tr><th>word</th><th>sends</th><th>dits after end</th><th>decoded</th><th>points</th></tr>'+
-      rows.map(r=>'<tr><td>'+esc(r.word)+'</td><td>'+r.sends+'</td><td>'+dtxt(r.d)+'</td><td>'+(r.timeout?'not decoded':r.ok===true?'same':r.ok===false?'different':'-')+'</td><td>'+(r.pts!==undefined?r.pts.toFixed(0):'-')+'</td></tr>').join('')+'</table>'+
+      rows.map(r=>'<tr><td>'+esc(r.word)+'</td><td>'+r.sends+'</td><td style="color:'+dcol(r.d)+'">'+dtxt(r.d)+'</td><td>'+(r.timeout?'not decoded':r.ok===true?'same':r.ok===false?'different':'-')+'</td><td>'+(r.pts!==undefined?r.pts.toFixed(0):'-')+'</td></tr>').join('')+'</table>'+
       '<p>Session time: '+Math.round(total)+' s</p><div class="dim">Last sessions</div>'+histTable(cfg.player,5)+'<p>'+exportBtns+'</p>';
   }
   h+='<button id="again">New session</button>';
