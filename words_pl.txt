@@ -4,7 +4,6 @@ jest	15599
 w	14578
 to	13318
 na	11555
-tom	11546
 że	8148
 do	8066
 z	7947
@@ -22,7 +21,6 @@ za	3060
 tego	2747
 jestem	2706
 są	2511
-mary	2468
 ten	2427
 bardzo	2388
 mam	2295
@@ -43,7 +41,6 @@ mogę	1554
 jej	1502
 mój	1487
 tylko	1474
-toma	1446
 może	1429
 domu	1394
 było	1373
@@ -128,7 +125,6 @@ zbyt	609
 pracy	607
 nikt	601
 roku	588
-tomowi	587
 dzisiaj	584
 swoje	578
 czasu	576
@@ -252,7 +248,6 @@ potrzebuję	305
 kim	304
 lata	304
 bostonie	304
-tomem	303
 pokój	302
 nad	302
 wieczorem	301
@@ -280,7 +275,6 @@ daj	276
 nią	274
 wszystkich	274
 dnia	273
-tomek	271
 pewien	268
 powiedz	267
 przepraszam	266
@@ -348,7 +342,6 @@ znaleźć	223
 pana	221
 tyle	219
 powinien	219
-maria	218
 dobre	217
 film	216
 sobą	216
@@ -494,7 +487,6 @@ kocha	164
 udało	164
 dziesięć	164
 jedną	164
-john	164
 zdania	163
 poproszę	163
 zostało	163
@@ -669,7 +661,6 @@ pada	122
 telewizję	122
 mieszkam	122
 koty	122
-tomasz	122
 głowy	121
 zrobiłeś	121
 kota	121
@@ -932,7 +923,6 @@ powód	88
 tatoeba	88
 chciałabym	88
 historię	88
-marii	88
 jenów	87
 problemu	87
 umiesz	87
@@ -1194,7 +1184,6 @@ przynajmniej	69
 niebie	68
 studentów	68
 daje	68
-bob	68
 umrzeć	68
 pracował	68
 zostaw	68
@@ -1461,7 +1450,6 @@ sto	55
 nóż	55
 powiedzenia	55
 obiecał	55
-mike	55
 lekcji	55
 przecież	55
 wyjścia	55
@@ -1522,7 +1510,6 @@ budynek	54
 użyć	54
 dopóki	54
 chciałam	54
-tomie	54
 wiedziałam	54
 myślałam	54
 biurku	53
@@ -1626,7 +1613,6 @@ sweter	50
 spotkaliśmy	50
 komputera	50
 zabił	50
-tomka	50
 zostawiłem	49
 wysłać	49
 braci	49
@@ -1849,7 +1835,6 @@ robotę	43
 szachy	43
 racji	43
 chleba	43
-johna	43
 uważnie	43
 ciało	43
 oczach	43
@@ -2141,7 +2126,6 @@ bezpiecznie	37
 kąpiel	37
 przyszedłeś	37
 zielone	37
-marię	37
 postanowiłem	37
 zabrał	37
 kolej	37
@@ -3409,7 +3393,6 @@ domek	22
 zabije	22
 pająk	22
 słodki	22
-tomasza	22
 byliście	22
 algierii	22
 czytasz	21
@@ -3517,7 +3500,6 @@ powiedziano	21
 pudło	21
 odkrył	21
 bawią	21
-piotr	21
 garnitur	21
 szans	21
 lodówce	21
@@ -3705,7 +3687,6 @@ internet	20
 przyniosę	20
 piwnicy	20
 inteligencja	20
-tomkowi	20
 rosja	20
 emily	20
 spytać	20
@@ -3860,7 +3841,6 @@ odszedł	19
 brązowy	19
 sięgnął	19
 nauczycielowi	19
-marią	19
 nóg	19
 bezpieczeństwa	19
 jakbyś	19
@@ -3879,7 +3859,6 @@ uczyła	19
 stracić	19
 barze	19
 pola	19
-marek	19
 potworem	19
 czysty	19
 ej	19
@@ -4552,7 +4531,6 @@ północ	16
 ciężarówkę	16
 zaczynać	16
 cud	16
-jan	16
 spytaj	16
 stracenia	16
 wsparcie	16
@@ -4804,7 +4782,6 @@ wadze	15
 pięknego	15
 wynika	15
 marie	15
-kurwa	15
 pliku	15
 kręci	15
 wykonywać	15
@@ -4867,7 +4844,6 @@ wyobraźni	14
 spojrzała	14
 dotrzymał	14
 pracownicy	14
-johnowi	14
 wyszliśmy	14
 podpisać	14
 bynajmniej	14
@@ -5218,7 +5194,6 @@ zapalenie	13
 umieram	13
 zamienić	13
 rzym	13
-anna	13
 wuja	13
 bierzesz	13
 urocze	13
@@ -5533,7 +5508,6 @@ kura	12
 wezwać	12
 ślepa	12
 należę	12
-johnem	12
 susan	12
 ochronę	12
 trwał	12
@@ -6410,7 +6384,6 @@ tworzą	11
 ukończyć	11
 stoliku	11
 zmierzyć	11
-ania	11
 zajmij	11
 pierwszych	11
 łazienka	11
@@ -6966,7 +6939,6 @@ zasnęłam	10
 podchodź	10
 ukrainy	10
 naraz	10
-seks	10
 bajka	10
 teczkę	10
 widzieliście	10
@@ -7221,7 +7193,6 @@ dolara	9
 balon	9
 komiksów	9
 podróżuje	9
-boba	9
 siłą	9
 zakłopotany	9
 pytaniem	9
@@ -7426,7 +7397,6 @@ zniosę	9
 naturalny	9
 powstaje	9
 poranka	9
-piotra	9
 słaba	9
 węgrzech	9
 spodziewać	9
@@ -7591,7 +7561,6 @@ usługi	9
 szukałam	9
 oprzeć	9
 zakończenie	9
-julia	9
 fotografii	9
 turcji	9
 zauważyłeś	9
@@ -7658,7 +7627,6 @@ prosiłam	9
 napisałam	9
 przyciąga	9
 straciłam	9
-tomkiem	9
 chodźcie	9
 ateistą	9
 laurie	9
@@ -8979,7 +8947,6 @@ postępu	7
 przygodę	7
 dziewięćdziesiąt	7
 arabski	7
-dupek	7
 niewiedzy	7
 głupiec	7
 usunął	7
@@ -9448,7 +9415,6 @@ przejdź	7
 uśmiechnęli	7
 wolni	7
 przestraszyć	7
-tomku	7
 naciśnij	7
 rozzłościć	7
 postanowiłam	7
@@ -9811,7 +9777,6 @@ mylicie	6
 doszliśmy	6
 zaczerwienił	6
 zapisywać	6
-anne	6
 pokolenie	6
 pomieszczenie	6
 poślubił	6
@@ -9972,7 +9937,6 @@ ukrywam	6
 widelcem	6
 internetowa	6
 władcą	6
-krzysztof	6
 bezużyteczne	6
 użyteczne	6
 fair	6
@@ -10138,7 +10102,6 @@ zarządza	6
 rozbiła	6
 radośnie	6
 wysłała	6
-markiem	6
 automatycznie	6
 zakupów	6
 ósma	6
@@ -10520,7 +10483,6 @@ obwiniaj	6
 weterynarza	6
 minuta	6
 ciekawość	6
-dupę	6
 wolałabym	6
 siedemdziesiąt	6
 imiona	6
@@ -10649,7 +10611,6 @@ przestraszyłeś	6
 potrzebowałam	6
 tamci	6
 cienki	6
-tomaszu	6
 stawka	6
 próbujemy	6
 tatą	6
@@ -10789,7 +10750,6 @@ bada	5
 sekretarką	5
 otrzymuje	5
 henry	5
-james	5
 kursy	5
 przedstawiła	5
 trzydziestce	5
@@ -12188,7 +12148,6 @@ odrobiłeś	5
 słuchałam	5
 miałoby	5
 nowość	5
-kurwy	5
 sugeruję	5
 dziesięcioro	5
 dziki	5
@@ -12211,8 +12170,6 @@ okradziony	5
 zawstydzony	5
 wysocy	5
 doszły	5
-dupy	5
-dupie	5
 karate	5
 dopuszcza	5
 żywą	5
@@ -12267,7 +12224,6 @@ decyduje	5
 sprawiła	5
 artysty	5
 domach	5
-penisa	5
 usiądzie	5
 mroźna	5
 dogi	5
@@ -12482,7 +12438,6 @@ aksamitem	5
 jaszczurka	5
 kreatywny	5
 niezdecydowany	5
-kutasa	5
 zamówiłam	5
 wyrażenie	5
 smoka	5
@@ -12648,7 +12603,6 @@ przejechać	4
 opóźnienie	4
 położona	4
 zdrowej	4
-seksualne	4
 zajęli	4
 oświadczyć	4
 złapałeś	4
@@ -12726,7 +12680,6 @@ oszustwa	4
 sięgają	4
 uczeniu	4
 szwecja	4
-julii	4
 oddzielić	4
 kawior	4
 wywrócił	4
@@ -12972,7 +12925,6 @@ fabrykę	4
 niepewny	4
 brzoskwinie	4
 dieta	4
-prostytutką	4
 kryzysie	4
 wrze	4
 stopniach	4
@@ -13496,7 +13448,6 @@ chłodnym	4
 otrzymaliśmy	4
 nakryj	4
 sklepem	4
-seksu	4
 architekt	4
 dobrem	4
 pachniało	4
@@ -13554,7 +13505,6 @@ odpowiedziałeś	4
 założony	4
 dodaję	4
 zaatakowali	4
-anny	4
 sztorm	4
 doceniają	4
 świąteczny	4
@@ -13614,7 +13564,6 @@ wołowiny	4
 mydlana	4
 bezchmurne	4
 rozejrzyj	4
-dupkiem	4
 świeczek	4
 wojskowa	4
 napisali	4
@@ -13626,7 +13575,6 @@ otoczeniu	4
 tenisowy	4
 szczekają	4
 majtki	4
-jamesa	4
 przejrzyste	4
 poddaję	4
 zdoła	4
@@ -13796,7 +13744,6 @@ poprawną	4
 założenia	4
 kimono	4
 cebulę	4
-ewę	4
 ubóstwo	4
 księżniczki	4
 wstawanie	4
@@ -14051,7 +13998,6 @@ podzielone	4
 regiony	4
 wyprzedaż	4
 uprzejmi	4
-dziwka	4
 podejmujesz	4
 uniezależnić	4
 obrażenia	4
@@ -14509,7 +14455,6 @@ odporny	4
 bałam	4
 upaść	4
 pomódl	4
-maryi	4
 wpadło	4
 obcokrajowcy	4
 przeszkadzało	4
@@ -15055,7 +15000,6 @@ tańcz	4
 zdesperowany	4
 singlem	4
 mądrym	4
-cipka	4
 pieprzyć	4
 bezrobotna	4
 lampa	4
@@ -15098,7 +15042,6 @@ miejskiej	4
 iskry	4
 czytały	4
 wychowani	4
-porno	4
 ważności	4
 wynieść	4
 esej	4
@@ -16522,7 +16465,6 @@ zająłem	3
 obiady	3
 inków	3
 rock	3
-annie	3
 umiarkowany	3
 pandę	3
 baba	3
@@ -16587,7 +16529,6 @@ powiedź	3
 dalekie	3
 mijały	3
 przebraniu	3
-johnie	3
 buddyzm	3
 nacisnąłem	3
 sprawię	3
@@ -16735,7 +16676,6 @@ normalnych	3
 import	3
 urzędnik	3
 poprowadzić	3
-piotrem	3
 uniwersalny	3
 rozczarowani	3
 rozdziałów	3
@@ -16848,7 +16788,6 @@ uprzejmą	3
 przygotowywać	3
 produktami	3
 wyrosło	3
-prezerwatywy	3
 sprawdzimy	3
 siedzące	3
 nadgarstek	3
@@ -17413,7 +17352,6 @@ wejdźmy	3
 wspólnymi	3
 kaszlę	3
 zachodzą	3
-paweł	3
 sprytniejszy	3
 rury	3
 powstrzymała	3
@@ -17515,7 +17453,6 @@ błędny	3
 fizykę	3
 skrzyni	3
 mandarynki	3
-jana	3
 przednim	3
 archeolodzy	3
 pokrótce	3
@@ -18012,7 +17949,6 @@ słuchy	3
 naprawione	3
 nalegamy	3
 niemieckie	3
-pierdol	3
 rosjanami	3
 kopernik	3
 zdeterminowany	3
@@ -18096,7 +18032,6 @@ dostrzegasz	3
 mury	3
 zaatakowany	3
 wrzeszczy	3
-kasia	3
 wybieramy	3
 miny	3
 zmywarki	3
@@ -18452,7 +18387,6 @@ brązowa	3
 dentystę	3
 poległo	3
 pracowały	3
-suka	3
 karalucha	3
 śledził	3
 zakładają	3
@@ -18481,7 +18415,6 @@ oszczędzić	3
 zrobiłabym	3
 podziękowania	3
 zwierzętom	3
-cycki	3
 komputerowym	3
 rozbiera	3
 filip	3
@@ -18538,7 +18471,6 @@ czytali	3
 wystawiła	3
 wydarzyła	3
 rasy	3
-ewa	3
 jedynymi	3
 popełnienia	3
 pijanego	3
@@ -18703,7 +18635,6 @@ java	3
 php	3
 ubranych	3
 szczegółami	3
-dupku	3
 bił	3
 kija	3
 upokarzające	3
@@ -18774,7 +18705,6 @@ ciasno	3
 winem	3
 maroko	3
 zabrali	3
-janowi	3
 czarnobrody	3
 zemsta	3
 zatrucie	3
@@ -19022,7 +18952,6 @@ blokowanie	3
 mowo	3
 ojczysta	3
 wyjdźcie	3
-sutki	3
 licencjat	3
 budzę	3
 rozwiąż	3
@@ -19087,7 +19016,6 @@ wykwalifikowany	3
 napijcie	3
 pojedynek	3
 rozładować	3
-penis	3
 chłodnej	3
 łaskotać	3
 brew	3
@@ -19352,7 +19280,6 @@ douglas	3
 kosmiczną	3
 wiązka	3
 furgonetkę	3
-orgazmu	3
 zrobiłyście	3
 istniało	3
 szczypie	3
@@ -19391,7 +19318,6 @@ chodzeniem	3
 ananas	3
 prościzna	3
 rozszerza	3
-dupa	3
 obibokiem	3
 brudni	3
 łosia	3
@@ -19406,7 +19332,6 @@ arogancja	3
 pozory	3
 skieruj	3
 zakop	3
-seksowny	3
 roześmiali	3
 żebrać	3
 berberyjski	3
@@ -19461,7 +19386,6 @@ przywiozłem	3
 patrzyliście	3
 stephen	3
 jeże	3
-jebać	3
 pony	3
 martwą	3
 skorek	3
@@ -19475,7 +19399,6 @@ rozpoznali	3
 znudziła	3
 wygenerowane	3
 paszporty	3
-sprośnych	3
 kiepskich	3
 papugi	3
 rumuńskim	3
@@ -19638,7 +19561,6 @@ beztroska	2
 niebios	2
 zmusiła	2
 oddzwonić	2
-prezerwatywę	2
 rzeźby	2
 rodowitym	2
 wyciągnięcie	2
@@ -20220,7 +20142,6 @@ przedsiębiorców	2
 jeździec	2
 pomalowałem	2
 przygotowaną	2
-anną	2
 nieuleczalną	2
 pogrążona	2
 słabej	2
@@ -20737,7 +20658,6 @@ importować	2
 odnajdzie	2
 zawdzięcza	2
 era	2
-podniecenia	2
 opuszczasz	2
 firmach	2
 romeo	2
@@ -21026,7 +20946,6 @@ przeziębił	2
 kuleje	2
 przeglądam	2
 nieobecnych	2
-seksualnym	2
 nuciła	2
 migocze	2
 grota	2
@@ -22591,7 +22510,6 @@ kylie	2
 minogue	2
 brudu	2
 nicole	2
-seksie	2
 wywołuje	2
 żółwim	2
 obmawiasz	2
@@ -22751,7 +22669,6 @@ okręt	2
 ujmę	2
 koleżanki	2
 tuzina	2
-janek	2
 mniejszego	2
 szaro	2
 okłamać	2
@@ -23158,7 +23075,6 @@ kanadę	2
 maniakiem	2
 powierzyć	2
 gospodarczo	2
-erekcję	2
 prawnikami	2
 pochlebstwo	2
 runie	2
@@ -23946,7 +23862,6 @@ narysuje	2
 smażył	2
 drużyn	2
 kwotę	2
-kondomy	2
 powróćmy	2
 odpierdol	2
 kurewsko	2
@@ -24394,7 +24309,6 @@ aktywne	2
 porwanie	2
 zablokowałeś	2
 wylądujecie	2
-pizda	2
 odchodzimy	2
 automacie	2
 wojskowym	2
@@ -24405,11 +24319,9 @@ dawki	2
 stosowania	2
 ustąpią	2
 czekoladowym	2
-seksualna	2
 najmłodszych	2
 interesować	2
 dojrzewania	2
-seksualny	2
 przejrzysta	2
 robiony	2
 nadawcy	2
@@ -24925,7 +24837,6 @@ ciekłym	2
 rozpoczęte	2
 kanadyjskie	2
 moralności	2
-janem	2
 przytył	2
 zlewu	2
 biologiem	2
@@ -25523,7 +25434,6 @@ perskiej	2
 parzy	2
 metale	2
 dochowała	2
-piotrowi	2
 zwierzył	2
 rozpakować	2
 logicznym	2
@@ -26291,7 +26201,6 @@ dźwięków	2
 zewnętrzny	2
 podlegających	2
 kontynuowania	2
-pierdolone	2
 wygrywasz	2
 wiewiórkach	2
 pokazywany	2
@@ -26306,7 +26215,6 @@ pobrudził	2
 biurem	2
 kropkę	2
 ślusarzem	2
-jebana	2
 okropni	2
 desce	2
 aktywnym	2
@@ -26339,7 +26247,6 @@ melony	2
 kryć	2
 dowództwo	2
 zasypiaj	2
-adam	2
 zobaczyłyśmy	2
 wiosłuj	2
 wyleczony	2
@@ -26448,7 +26355,6 @@ zlecił	2
 niskim	2
 skarby	2
 wykonano	2
-seksowną	2
 postarał	2
 tworzę	2
 klapki	2
@@ -26585,7 +26491,6 @@ słuchacie	2
 zdali	2
 katy	2
 bełkot	2
-sukinsyn	2
 mordę	2
 opanuj	2
 otwierajcie	2
@@ -27099,7 +27004,6 @@ kwaśnych	2
 odtłuszczone	2
 zwyciężyć	2
 skompensować	2
-skurwiel	2
 pędź	2
 zamknęły	2
 zarazić	2
@@ -27128,7 +27032,6 @@ kicha	2
 zaprzeczasz	2
 tatuaże	2
 ustępować	2
-tomaszem	2
 korytarzu	2
 mangą	2
 wariuję	2
@@ -27733,7 +27636,6 @@ dostarczone	2
 dziesiątkę	2
 szkicownik	2
 zięcia	2
-skurwysyn	2
 zachowałeś	2
 zatrzymajcie	2
 szukałaś	2
@@ -28045,7 +27947,6 @@ spodu	2
 warzywniaka	2
 frajera	2
 pogrywasz	2
-pierdolę	2
 jędza	2
 małolat	2
 przekładaj	2
@@ -28070,7 +27971,6 @@ przeminęły	2
 pojmownie	2
 pozował	2
 grabie	2
-kurwami	2
 rozwodzą	2
 piątaka	2
 menelu	2
