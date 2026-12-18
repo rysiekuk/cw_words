@@ -28,7 +28,7 @@
 </style>
 </head>
 <body>
-<h1>CW words trainer <span class="dim" id="ver">v1.11 &middot; by M0RPA</span></h1>
+<h1>CW words trainer <span class="dim" id="ver">v1.12 &middot; by M0RPA</span></h1>
 
 <div id="setup">
   <div class="row">
@@ -327,7 +327,7 @@ function gotIt(ts){
   const id=runId;
   // last send that had finished before the key: that is the send the answer belongs to
   let ref=0;cur.sent.forEach((x,i)=>{if(x.endPerf<=ts)ref=i});
-  const ref_=cur.sent[ref],before=ts<ref_.endPerf,dl=HARD_LEVELS[cfg.mode]?ANSWER_DELAY_MS:0,d=(ts-ref_.endPerf-(before?0:dl))/(1200/ref_.w);
+  const ref_=cur.sent[ref],before=ts<ref_.endPerf,dl=ANSWER_DELAY_MS,d=(ts-ref_.endPerf-(before?0:dl))/(1200/ref_.w);
   stopSound();phase='confirm';cur.confAt=performance.now();
   const g=before?lettersDone(cur.word,(ts-ref_.startPerf)/(1200/ref_.w)):null;
   cur.row={word:cur.word,sends:ref+1,d,g};rows.push(cur.row);
