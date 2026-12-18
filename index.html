@@ -69,7 +69,7 @@
 <script>
 const MORSE={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..'};
 // Polish extra letters are never sent as such: they go out as the English equivalent
-const REPEAT_GAP_UNITS=7,ANSWER_DELAY_MS=180,HARD_LEVELS={hard1:7,hard2:14,hard3:21,hardcore:Infinity},HARD_NAMES={hard1:'1x wordspace',hard2:'2x wordspace',hard3:'3x wordspace',hardcore:'no time limit'};
+const REPEAT_GAP_UNITS=7,ANSWER_DELAY_MS=200,HARD_LEVELS={hard1:7,hard2:14,hard3:21,hardcore:Infinity},HARD_NAMES={hard1:'1x wordspace',hard2:'2x wordspace',hard3:'3x wordspace',hardcore:'no time limit'};
 const FOLD={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'};
 const okCh=c=>MORSE[c]||FOLD[c];
 const fold=w=>[...w].map(c=>FOLD[c]||c).join('');
