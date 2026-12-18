@@ -28,13 +28,14 @@
 </style>
 </head>
 <body>
-<h1>CW words trainer <span class="dim" id="ver">v1.12 &middot; by M0RPA</span></h1>
+<h1>CW words trainer <span class="dim" id="ver">v1.13 &middot; by M0RPA</span></h1>
 
 <div id="setup">
   <div class="row">
     <div><label>Your name</label><input id="player" style="width:140px" placeholder="name"></div>
     <div><label>Language</label><select id="lang"><option value="pl">Polish</option><option value="en">English</option></select></div>
     <div><label>Mode</label><select id="mode"><option value="normal">Normal (repeats until key)</option><option value="hard1">Hard 1x wordspace (7 dits)</option><option value="hard2">Hard 2x wordspace (14 dits)</option><option value="hard3">Hard 3x wordspace (21 dits)</option><option value="hardcore">Hardcore (no time limit)</option></select></div>
+    <div><label>Brain-hand allowance (ms)</label><input id="allow" type="number" value="200" min="0" max="1000" style="width:90px"></div>
     <div><label>Speed (WPM)</label><input id="wpm" type="number" value="20" min="5" max="60" style="width:80px"></div>
     <div><label>Number of words</label><input id="count" type="number" value="10" min="1" style="width:90px"></div>
     <div><label>Letters per word (5 or 4-7)</label><input id="len" value="5" style="width:90px"></div>
@@ -69,7 +70,8 @@
 <script>
 const MORSE={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..'};
 // Polish extra letters are never sent as such: they go out as the English equivalent
-const REPEAT_GAP_UNITS=7,ANSWER_DELAY_MS=200,HARD_LEVELS={hard1:7,hard2:14,hard3:21,hardcore:Infinity},HARD_NAMES={hard1:'1x wordspace',hard2:'2x wordspace',hard3:'3x wordspace',hardcore:'no time limit'};
+let ANSWER_DELAY_MS=200;   // brain-hand allowance, set on the setup screen
+const REPEAT_GAP_UNITS=7,HARD_LEVELS={hard1:7,hard2:14,hard3:21,hardcore:Infinity},HARD_NAMES={hard1:'1x wordspace',hard2:'2x wordspace',hard3:'3x wordspace',hardcore:'no time limit'};
 const FOLD={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'};
 const okCh=c=>MORSE[c]||FOLD[c];
 const fold=w=>[...w].map(c=>FOLD[c]||c).join('');
@@ -296,6 +298,7 @@ $('dlwords').onclick=()=>{
   download('cw_words_'+m.lang+'_'+(m.len[0]===m.len[1]?m.len[0]:m.len[0]+'-'+m.len[1])+'letters'+(m.top?'_top'+m.top:'')+'.txt',m.cand.map(x=>x[0]));
 };
 $('start').onclick=()=>{
+  ANSWER_DELAY_MS=Math.max(0,Math.min(1000,+$('allow').value||0));
   const lang=$('lang').value,wpm=+$('wpm').value,count=+$('count').value,top=+$('top').value,len=parseLen($('len').value);
   const err=m=>{$('err').textContent=m};
   if(!(wpm>=5&&wpm<=60))return err('Speed must be 5-60 WPM.');
