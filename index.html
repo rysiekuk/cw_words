@@ -28,7 +28,7 @@
 </style>
 </head>
 <body>
-<h1>CW words trainer <span class="dim" id="ver">v1.14 &middot; by M0RPA</span></h1>
+<h1>CW words trainer <span class="dim" id="ver">v1.15 &middot; by M0RPA</span></h1>
 
 <div id="setup">
   <div class="row">
@@ -36,6 +36,7 @@
     <div><label>Language</label><select id="lang"><option value="pl">Polish</option><option value="en">English</option></select></div>
     <div><label>Mode</label><select id="mode"><option value="normal">Normal (repeats until key)</option><option value="hard1">Hard 1x wordspace (7 dits)</option><option value="hard2">Hard 2x wordspace (14 dits)</option><option value="hard3">Hard 3x wordspace (21 dits)</option><option value="hardcore">Hardcore (no time limit)</option></select></div>
     <div><label>Brain-hand allowance (ms)</label><input id="allow" type="number" value="200" min="0" max="1000" style="width:90px"></div>
+    <div><label>Tone pitch (Hz)</label><input id="tone" type="number" value="650" min="200" max="2000" style="width:90px"></div>
     <div><label>Speed (WPM)</label><input id="wpm" type="number" value="20" min="5" max="60" style="width:80px"></div>
     <div><label>Number of words</label><input id="count" type="number" value="10" min="1" style="width:90px"></div>
     <div><label>Letters per word (5 or 4-7)</label><input id="len" value="5" style="width:90px"></div>
@@ -70,7 +71,7 @@
 <script>
 const MORSE={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..'};
 // Polish extra letters are never sent as such: they go out as the English equivalent
-let ANSWER_DELAY_MS=200;   // brain-hand allowance, set on the setup screen
+let ANSWER_DELAY_MS=200,TONE_HZ=650;   // brain-hand allowance, set on the setup screen
 const REPEAT_GAP_UNITS=7,HARD_LEVELS={hard1:7,hard2:14,hard3:21,hardcore:Infinity},HARD_NAMES={hard1:'1x wordspace',hard2:'2x wordspace',hard3:'3x wordspace',hardcore:'no time limit'};
 const FOLD={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'};
 const okCh=c=>MORSE[c]||FOLD[c];
@@ -225,7 +226,7 @@ async function bunzip2(buf,onBlock){
 let actx=null,cur=null,phase='idle',picks=[],rows=[],idx=0,cfg=null,sessionStart=0;
 function schedule(word,wpm,t0){
   const u=1.2/wpm,osc=actx.createOscillator(),g=actx.createGain();
-  osc.frequency.value=650;g.gain.value=0;osc.connect(g).connect(actx.destination);
+  osc.frequency.value=TONE_HZ;g.gain.value=0;osc.connect(g).connect(actx.destination);
   let t=t0;
   [...fold(word)].forEach((ch,li)=>{
     if(li)t+=3*u;
@@ -299,6 +300,7 @@ $('dlwords').onclick=()=>{
 };
 $('start').onclick=()=>{
   ANSWER_DELAY_MS=Math.max(0,Math.min(1000,+$('allow').value||0));
+  TONE_HZ=Math.max(200,Math.min(2000,+$('tone').value||650));
   const lang=$('lang').value,wpm=+$('wpm').value,count=+$('count').value,top=+$('top').value,len=parseLen($('len').value);
   const err=m=>{$('err').textContent=m};
   if(!(wpm>=5&&wpm<=60))return err('Speed must be 5-60 WPM.');
