@@ -34,7 +34,7 @@
   <div class="row">
     <div><label>Your name</label><input id="player" style="width:140px" placeholder="name"></div>
     <div><label>Language</label><select id="lang"><option value="pl">Polish</option><option value="en">English</option></select></div>
-    <div><label>Mode</label><select id="mode"><option value="normal">Normal (repeats until key)</option><option value="hard1">Hard 1x wordspace (7 dits)</option><option value="hard2">Hard 2x wordspace (14 dits)</option><option value="hard3">Hard 3x wordspace (21 dits)</option><option value="hardcore">Hardcore (no time limit)</option></select></div>
+    <div><label>Mode</label><select id="mode"><option value="normal">Normal (repeats until key)</option><option value="hard1">Hard 1x wordspace (7 dits)</option><option value="hard2">Hard 2x wordspace (14 dits)</option><option value="hard3">Hard 3x wordspace (21 dits)</option><option value="hard">Hard (no time limit)</option></select></div>
     <div><label>Brain-hand allowance (ms)</label><input id="allow" type="number" value="200" min="0" max="1000" style="width:90px"></div>
     <div><label>Gap between repeats</label><select id="gap"><option value="7">1x word space (7 dits)</option><option value="14">2x word space (14 dits)</option><option value="21">3x word space (21 dits)</option></select></div>
     <div><label>Tone pitch (Hz)</label><input id="tone" type="number" value="650" min="200" max="2000" style="width:90px"></div>
@@ -74,7 +74,7 @@ const MORSE={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:
 // Polish extra letters are never sent as such: they go out as the English equivalent
 let ANSWER_DELAY_MS=200,TONE_HZ=650;   // brain-hand allowance, set on the setup screen
 let REPEAT_GAP_UNITS=7;
-const HARD_LEVELS={hard1:7,hard2:14,hard3:21,hardcore:Infinity},HARD_NAMES={hard1:'1x wordspace',hard2:'2x wordspace',hard3:'3x wordspace',hardcore:'no time limit'};
+const HARD_LEVELS={hard1:7,hard2:14,hard3:21,hard:Infinity},HARD_NAMES={hard1:'1x wordspace',hard2:'2x wordspace',hard3:'3x wordspace',hard:'no time limit'};
 const FOLD={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'};
 const okCh=c=>MORSE[c]||FOLD[c];
 const fold=w=>[...w].map(c=>FOLD[c]||c).join('');
@@ -260,7 +260,7 @@ function sendLoop(){
   const endAudio=cur.node.end-actx.currentTime;
   cur.sent.push({endPerf:performance.now()+endAudio*1000,startPerf:performance.now()+(t0-actx.currentTime)*1000,w});      // when each send finished, in key-event time
   const hardDits=HARD_LEVELS[cfg.mode];
-  if(hardDits===Infinity)return;                    // hardcore: no timer, waits for a key
+  if(hardDits===Infinity)return;                    // hard: no timer, waits for a key
   const wait=hardDits?endAudio+ANSWER_DELAY_MS/1000+hardDits*1.2/w:endAudio+REPEAT_GAP_UNITS*1.2/w;
   cur.timer=setTimeout(hardDits?timeoutWord:sendLoop,(wait+0.05)*1000);
 }
@@ -323,7 +323,7 @@ $('start').onclick=()=>{
 function nextWord(){
   if(idx>=picks.length)return finish();
   cur={word:picks[idx],sends:0,t0:0,timer:null,node:null,sent:[]};phase='send';
-  cur.base='Word '+(idx+1)+'/'+picks.length+(HARD_LEVELS[cfg.mode]?(isFinite(HARD_LEVELS[cfg.mode])?' - HARD ('+HARD_NAMES[cfg.mode]+'): answer within '+HARD_LEVELS[cfg.mode]+' dits':' - HARDCORE: no time limit'):' - listening... (any key = got it)')+(hasVoice()?'':'   [no '+LANG[cfg.lang].name+' voice found, using default]')+(cfg.note?'   ['+cfg.note+']':'');
+  cur.base='Word '+(idx+1)+'/'+picks.length+(HARD_LEVELS[cfg.mode]?(isFinite(HARD_LEVELS[cfg.mode])?' - HARD ('+HARD_NAMES[cfg.mode]+'): answer within '+HARD_LEVELS[cfg.mode]+' dits':' - HARD: no time limit'):' - listening... (any key = got it)')+(hasVoice()?'':'   [no '+LANG[cfg.lang].name+' voice found, using default]')+(cfg.note?'   ['+cfg.note+']':'');
   $('info').textContent=cur.base;
   $('word').textContent='?';
   $('confirm').hidden=true;$('gotit').hidden=false;
@@ -397,7 +397,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const loadHist=()=>{try{return JSON.parse(localStorage.getItem('cw_hist')||'[]')}catch(e){return[]}};
 const saveHist=h=>{try{localStorage.setItem('cw_hist',JSON.stringify(h.slice(-300)))}catch(e){}};
 const scored=s=>s.score!==undefined;                     // sessions saved with the older 0-100 scoring are skipped
-const modeOf=s=>s.mode||'normal';
+const modeOf=s=>s.mode==='hardcore'?'hard':s.mode||'normal';
 const mine=(n,m=$('mode').value)=>loadHist().filter(s=>scored(s)&&modeOf(s)===m&&s.player.toLowerCase()===n.toLowerCase());
 const curName=()=>$('player').value.trim()||'Player';
 function spark(v){
